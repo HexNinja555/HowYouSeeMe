@@ -80,11 +80,13 @@ class HowYouSeeMeIntegration:
         """Process a single frame through the perception pipeline"""
         start_time = time.time()
         
-        # SLAM processing
+        # SLAM processing (every frame)
         slam_result = self.slam.process_frame(rgb_frame, depth_frame)
         
-        # Object detection
-        detections = self.detector.detect_objects(rgb_frame)
+        # Object detection (every 5th frame to improve performance)
+        detections = []
+        if self.frame_count % 5 == 0:
+            detections = self.detector.detect_objects(rgb_frame)
         
         # Calculate processing time
         processing_time = time.time() - start_time
@@ -218,8 +220,7 @@ class HowYouSeeMeIntegration:
                             self.slam.reset()
                         logger.info("SLAM reset")
                 
-                # Small delay to prevent overwhelming
-                time.sleep(0.01)
+                # No artificial delay - let it run at full speed
             
             # Final statistics
             self._print_final_stats()
